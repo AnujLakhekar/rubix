@@ -1,0 +1,350 @@
+@import "tailwindcss";
+
+@theme {
+  --color-app: #f7f7f8;
+  --color-surface: #ffffff;
+  --color-primary: #3478f6;
+  --color-primary-dark: #2867e8;
+  --color-teal: #09b99c;
+  --color-orange: #fa5c35;
+  --color-muted: #f1f2f5;
+  --color-heading: #202124;
+  --color-secondary: #85878c;
+  --color-border: #e6e7ea;
+  --color-text: #202124;
+}
+
+:root {
+  color: #202124;
+  background: #f7f7f8;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 32px 24px 48px;
+  background:
+    radial-gradient(ellipse at top, #ffffff 0, transparent 48%),
+    #f7f7f8;
+}
+
+.app-container {
+  width: min(100%, 1240px);
+  margin: 0 auto;
+}
+
+.page-heading {
+  margin: 0 0 28px;
+}
+
+.page-kicker {
+  color: #08a88f;
+  letter-spacing: 0.16em;
+}
+
+.screens-grid {
+  align-items: start;
+}
+
+.phone-screen.rt-Card {
+  display: flex;
+  width: 100%;
+  max-width: 360px;
+  min-height: 660px;
+  flex-direction: column;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid #e6e7ea;
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgb(34 37 43 / 9%);
+  padding: 16px;
+}
+
+.status-bar {
+  min-height: 20px;
+  margin-bottom: 20px;
+  color: #303238;
+}
+
+.status-bar svg {
+  display: block;
+}
+
+.onboarding-screen .chart-area {
+  display: flex;
+  min-height: 270px;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 0 20px;
+}
+
+.chart-bars {
+  display: flex;
+  height: 236px;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.chart-bar {
+  position: relative;
+  display: block;
+  width: 3px;
+  flex: none;
+  border-radius: 3px 3px 0 0;
+}
+
+.chart-bar::after {
+  position: absolute;
+  top: 100%;
+  left: 1px;
+  width: 1px;
+  height: 68px;
+  background: #3478f6;
+  content: "";
+}
+
+.chart-bar-teal {
+  background: #09b99c;
+}
+
+.chart-bar-orange {
+  background: #fa5c35;
+}
+
+.onboarding-copy {
+  margin-top: auto;
+  padding: 0 4px 12px;
+}
+
+.onboarding-title {
+  line-height: 1.08;
+}
+
+.onboarding-description {
+  max-width: 280px;
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+.onboarding-button.rt-Button {
+  width: 56px;
+  height: 56px;
+  margin-top: 22px;
+  padding: 0;
+  background: #232426;
+  color: white;
+}
+
+.notes-heading {
+  margin: -4px 0 14px;
+}
+
+.search-field {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.notes-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+}
+
+.notes-stack {
+  min-width: 0;
+}
+
+.task-card.rt-Card,
+.note-card.rt-Card {
+  width: 100%;
+  border-radius: 15px;
+  padding: 10px;
+}
+
+.task-card.rt-Card {
+  background: #fff;
+  box-shadow: 0 2px 9px rgb(31 35 41 / 7%);
+}
+
+.task-card-primary.rt-Card {
+  border-color: #3478f6;
+  background: #3478f6;
+  color: #fff;
+}
+
+.task-card-primary .rt-Heading,
+.task-card-primary .rt-Text,
+.task-card-primary .rt-IconButton {
+  color: #fff;
+}
+
+.task-card-primary .rt-IconButton:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.task-list {
+  margin-top: 8px;
+}
+
+.task-row,
+.reminder-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.task-row {
+  min-height: 27px;
+  border-radius: 999px;
+  background: #f1f2f5;
+  padding: 4px 7px;
+}
+
+.task-card-primary .task-row {
+  background: rgb(29 86 205 / 40%);
+}
+
+.task-card-primary .task-row .rt-Text {
+  color: rgb(255 255 255 / 94%);
+}
+
+.task-date {
+  display: block;
+  margin-top: 10px;
+}
+
+.note-card.rt-Card {
+  background: #fff;
+  box-shadow: 0 2px 9px rgb(31 35 41 / 7%);
+}
+
+.note-description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 10px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.note-date {
+  display: block;
+  margin-top: 10px;
+}
+
+.locked-card.rt-Card {
+  display: flex;
+  aspect-ratio: 1.2 / 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 15px;
+  background: #d3d3d5;
+  color: #fff;
+  text-align: center;
+}
+
+.editor-actions {
+  margin-top: -6px;
+}
+
+.editor-date {
+  margin-top: 28px;
+}
+
+.editor-title {
+  margin-top: 8px;
+}
+
+.editor-body {
+  margin-top: 18px;
+  line-height: 1.7;
+}
+
+.editor-subheading {
+  margin-top: 24px;
+}
+
+.reminder-list {
+  margin-top: 12px;
+}
+
+.reminder-row {
+  min-height: 30px;
+}
+
+.formatting-panel.rt-Card {
+  margin-top: auto;
+  border: 0;
+  border-radius: 18px;
+  background: #242526;
+  color: #fff;
+  padding: 14px;
+}
+
+.formatting-panel .rt-Text {
+  color: #fff;
+}
+
+.format-separator {
+  margin: 12px 0;
+  background: rgb(255 255 255 / 16%);
+}
+
+.formatting-panel .rt-IconButton {
+  color: #fff;
+}
+
+.format-handle {
+  width: 32px;
+  height: 4px;
+  border-radius: 999px;
+  background: #6b6d70;
+}
+
+.empty-search {
+  padding: 24px 0;
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    padding: 24px 14px 36px;
+  }
+
+  .page-heading {
+    margin-bottom: 22px;
+  }
+
+  .phone-screen.rt-Card {
+    min-height: 620px;
+  }
+}

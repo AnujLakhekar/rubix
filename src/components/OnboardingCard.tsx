@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Button, Flex, Heading, Text } from "@radix-ui/themes";
 import { ChevronRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 gsap.registerPlugin(useGSAP);
 
@@ -14,6 +15,8 @@ type OnboardingCardProps = {
 
 const OnboardingCard = ({ onContinue }: OnboardingCardProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  
+  const navigate = useNavigate();
 
   const { contextSafe } = useGSAP(
     () => {
@@ -108,7 +111,9 @@ const OnboardingCard = ({ onContinue }: OnboardingCardProps) => {
         scale: 1,
         duration: 0.25,
         ease: "back.out(1.7)",
-      });
+      });  
+
+      navigate("/notes")
   });
 
   return (

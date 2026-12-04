@@ -16,14 +16,15 @@ const App = () => {
     <Theme
       appearance="dark"
       accentColor="gray"
-      grayColor="slate"
-      radius="medium"
+      grayColor="olive"
+      radius="small"
     >
       <Container style={{ minHeight: "100vh", padding: "1rem" }}>
          <Routes>
            <Route path="/" element={isNewUser ? <OnboardingCard /> : <NotesWindow />} />
            <Route path="/profile" element={<Profile />} />
            <Route path="*" element={<p>Page not found</p>} />
+           <Route path="/notes" element={<NotesWindow />} />
            <Route path="/creator" element={<CreatorMainWindow />} />
          </Routes>
       </Container>

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { Box, Flex, IconButton, Text } from "@radix-ui/themes";
 import { Camera, Mic, Pencil, Plus } from "lucide-react";
 
 gsap.registerPlugin(useGSAP);
@@ -24,10 +25,10 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
   const { contextSafe } = useGSAP(
     () => {
       gsap.from(".dock-shell", {
-        y: 28,
+        y: 24,
         opacity: 0,
-        scale: 0.94,
-        duration: 0.55,
+        scale: 0.95,
+        duration: 0.5,
         ease: "back.out(1.5)",
       });
 
@@ -45,8 +46,8 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
 
   const handleHover = contextSafe((selector: string, hovering: boolean) => {
     gsap.to(selector, {
-      scale: hovering ? 1.06 : 1,
-      duration: 0.22,
+      scale: hovering ? 1.05 : 1,
+      duration: 0.2,
       ease: "power2.out",
     });
   });
@@ -55,7 +56,7 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
     (selector: string, action: DockAction, rotatePlus = false) => {
       gsap
         .timeline()
-        .to(selector, { scale: 0.92, duration: 0.09, ease: "power2.in" })
+        .to(selector, { scale: 0.93, duration: 0.09, ease: "power2.in" })
         .to(selector, { scale: 1, duration: 0.35, ease: "elastic.out(1, 0.5)" });
 
       if (rotatePlus) {
@@ -97,25 +98,21 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
     }
   });
 
-  // Tuned dimensions matching reference proportions:
-  // Outer circle: 58px | Inner white circle: 48px (creates crisp 5px dark rim)
-  // Gap: 4px (creates thick, unbroken concave metaball necks)
   const OUTER_SIZE = 58;
   const INNER_SIZE = 48;
   const GAP = 4;
 
   return (
-    <div
+    <Box
       ref={dockRef}
+      pt="5"
       style={{
         position: "sticky",
         bottom: 12,
         zIndex: 30,
         width: "100%",
-        paddingTop: 30,
       }}
     >
-      {/* Gooey filter tuned for thick, smooth concave necks without splitting */}
       <svg
         aria-hidden="true"
         width="0"
@@ -140,65 +137,61 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
         </defs>
       </svg>
 
-      <div
+      <Box
         className="dock-shell"
         style={{
           position: "relative",
           width: "100%",
           height: OUTER_SIZE,
-          filter: "drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55))",
         }}
       >
-        {/* LAYER 1: Dark Connected Metaball Body */}
-        <div
+        {/* LAYER 1: Radix-themed Connected Metaball Body */}
+        <Flex
           aria-hidden="true"
+          align="center"
           style={{
             position: "absolute",
             inset: 0,
-            display: "flex",
-            alignItems: "center",
             gap: GAP,
             filter: "url(#notes-dock-goo)",
             pointerEvents: "none",
           }}
         >
-          {/* Flexible left pill fills remaining container width cleanly */}
-          <div
+          <Box
             style={{
               flex: 1,
               height: OUTER_SIZE,
-              borderRadius: 9999,
-              backgroundColor: "#2b2b2e",
+              borderRadius: "9999px",
+              backgroundColor: "var(--gray-3)",
             }}
           />
           {QUICK_TOOLS.map((tool) => (
-            <div
+            <Box
               key={tool.id}
               className="dock-tool-node"
               style={{
                 width: OUTER_SIZE,
                 height: OUTER_SIZE,
                 borderRadius: "50%",
-                backgroundColor: "#2b2b2e",
+                backgroundColor: "var(--gray-3)",
                 flexShrink: 0,
               }}
             />
           ))}
-        </div>
+        </Flex>
 
-        {/* LAYER 2: Crisp White Circular Buttons & Label */}
-        <div
+        {/* LAYER 2: Radix UI Primitives & Buttons */}
+        <Flex
+          align="center"
           style={{
             position: "relative",
             width: "100%",
             height: OUTER_SIZE,
-            display: "flex",
-            alignItems: "center",
             gap: GAP,
           }}
         >
-          {/* Left "+ Add note" Pill */}
-          <div
+          <Flex
+            align="center"
             className="dock-add-pill"
             onMouseEnter={() => handleHover(".dock-add-pill", true)}
             onMouseLeave={() => handleHover(".dock-add-pill", false)}
@@ -207,63 +200,57 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
               flex: 1,
               height: OUTER_SIZE,
               padding: "0 16px 0 5px",
-              borderRadius: 9999,
-              display: "flex",
-              alignItems: "center",
+              borderRadius: "9999px",
               gap: 10,
               cursor: "pointer",
               userSelect: "none",
               minWidth: 0,
             }}
           >
-            <button
+            <IconButton
               type="button"
               aria-label="Add note"
               className="dock-inner-circle"
+              radius="full"
+              variant="solid"
               style={{
                 width: INNER_SIZE,
                 height: INNER_SIZE,
-                borderRadius: "50%",
                 backgroundColor: "#ffffff",
-                border: "none",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
+                color: "var(--blue-9)",
                 flexShrink: 0,
+                cursor: "pointer",
               }}
             >
               <Plus
                 className="dock-plus-icon"
                 size={23}
                 strokeWidth={2.5}
-                color="#4285f4"
               />
-            </button>
+            </IconButton>
 
-            <span
+            <Text
+              size="3"
+              weight="medium"
               onDoubleClick={(e) => {
                 e.stopPropagation();
                 toggleTools();
               }}
               style={{
-                color: "#f4f4f5",
-                fontSize: 15,
-                fontWeight: 500,
+                color: "var(--gray-12)",
                 letterSpacing: "-0.01em",
                 whiteSpace: "nowrap",
               }}
             >
               Add note
-            </span>
-          </div>
+            </Text>
+          </Flex>
 
-          {/* Right 3 Circular Action Buttons */}
           {QUICK_TOOLS.map(({ id, label, icon: Icon }) => (
-            <button
+            <Flex
               key={id}
-              type="button"
-              aria-label={label}
+              align="center"
+              justify="center"
               className={`dock-tool-node dock-btn-${id}`}
               onMouseEnter={() => handleHover(`.dock-btn-${id}`, true)}
               onMouseLeave={() => handleHover(`.dock-btn-${id}`, false)}
@@ -271,36 +258,30 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
               style={{
                 width: OUTER_SIZE,
                 height: OUTER_SIZE,
-                borderRadius: "50%",
-                backgroundColor: "transparent",
-                border: "none",
-                padding: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
                 flexShrink: 0,
               }}
             >
-              <span
+              <IconButton
+                type="button"
+                aria-label={label}
                 className="dock-inner-circle"
+                radius="full"
+                variant="solid"
                 style={{
                   width: INNER_SIZE,
                   height: INNER_SIZE,
-                  borderRadius: "50%",
                   backgroundColor: "#ffffff",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  color: "#2c2c30",
+                  cursor: "pointer",
                 }}
               >
-                <Icon size={20} strokeWidth={1.85} color="#2c2c30" />
-              </span>
-            </button>
+                <Icon size={20} strokeWidth={1.85} />
+              </IconButton>
+            </Flex>
           ))}
-        </div>
-      </div>
-    </div>
+        </Flex>
+      </Box>
+    </Box>
   );
 };
 

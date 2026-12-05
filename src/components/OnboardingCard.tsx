@@ -4,14 +4,11 @@ import { useGSAP } from "@gsap/react";
 import { Button, Flex, Heading, Text } from "@radix-ui/themes";
 import { ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import type { OnboardingCardProps } from "../types/types";
 
 gsap.registerPlugin(useGSAP);
 
 const bars = [48, 62, 70, 84, 96, 110, 124, 138, 150, 164, 174, 170, 166, 162];
-
-type OnboardingCardProps = {
-  onContinue?: () => void;
-};
 
 const OnboardingCard = ({ onContinue }: OnboardingCardProps) => {
   const containerRef = useRef<HTMLDivElement>(null);

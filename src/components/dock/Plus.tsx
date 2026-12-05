@@ -1,16 +1,35 @@
 import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { Box, Flex, IconButton, Text } from "@radix-ui/themes";
-import { Camera, Mic, Pencil, Plus } from "lucide-react";
+import {
+  Box,
+  DropdownMenu,
+  Flex,
+  IconButton,
+  Text,
+} from "@radix-ui/themes";
+import {
+  Camera,
+  CheckSquare,
+  FileText,
+  Lock,
+  Mic,
+  Pencil,
+  Plus,
+} from "lucide-react";
+import type { DockAction, NotesDockProps } from "../../types/types";
+import { generateShortId } from "../../utils/uuid";
 
 gsap.registerPlugin(useGSAP);
 
-export type DockAction = "note" | "draw" | "voice" | "camera";
-
-type NotesDockProps = {
-  onAction?: (action: DockAction) => void;
-};
+export type NoteCreatorVariant =
+  | "default"
+  | "checkbox"
+  | "locked"
+  | "draw"
+  | "voice"
+  | "camera";
 
 const QUICK_TOOLS = [
   { id: "draw" as const, label: "Sketch note", icon: Pencil },
@@ -20,7 +39,9 @@ const QUICK_TOOLS = [
 
 const NotesDock = ({ onAction }: NotesDockProps) => {
   const dockRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
   const [expanded, setExpanded] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const { contextSafe } = useGSAP(
     () => {
@@ -41,8 +62,13 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
         ease: "back.out(1.7)",
       });
     },
-    { scope: dockRef },
+    { scope: dockRef }
   );
+
+  const goToCreator = (variant: NoteCreatorVariant) => {
+    const id = generateShortId();
+    navigate(`/c/${encodeURIComponent(variant)}/${id}`);
+  };
 
   const handleHover = contextSafe((selector: string, hovering: boolean) => {
     gsap.to(selector, {
@@ -53,11 +79,20 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
   });
 
   const handlePress = contextSafe(
-    (selector: string, action: DockAction, rotatePlus = false) => {
+    (
+      selector: string,
+      action: DockAction,
+      variant?: NoteCreatorVariant,
+      rotatePlus = false
+    ) => {
       gsap
         .timeline()
         .to(selector, { scale: 0.93, duration: 0.09, ease: "power2.in" })
-        .to(selector, { scale: 1, duration: 0.35, ease: "elastic.out(1, 0.5)" });
+        .to(selector, {
+          scale: 1,
+          duration: 0.35,
+          ease: "elastic.out(1, 0.5)",
+        });
 
       if (rotatePlus) {
         gsap.to(".dock-plus-icon", {
@@ -68,7 +103,10 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
       }
 
       onAction?.(action);
-    },
+      if (variant && action === "note") {
+        goToCreator(variant);
+      }
+    }
   );
 
   const toggleTools = contextSafe(() => {
@@ -145,7 +183,7 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
           height: OUTER_SIZE,
         }}
       >
-        {/* LAYER 1: Radix-themed Connected Metaball Body */}
+        {/* LAYER 1: Connected Metaball Body */}
         <Flex
           aria-hidden="true"
           align="center"
@@ -180,7 +218,7 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
           ))}
         </Flex>
 
-        {/* LAYER 2: Radix UI Primitives & Buttons */}
+        {/* LAYER 2: Interactive Controls */}
         <Flex
           align="center"
           style={{
@@ -190,62 +228,110 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
             gap: GAP,
           }}
         >
-          <Flex
-            align="center"
-            className="dock-add-pill"
-            onMouseEnter={() => handleHover(".dock-add-pill", true)}
-            onMouseLeave={() => handleHover(".dock-add-pill", false)}
-            onClick={() => handlePress(".dock-add-pill", "note", true)}
-            style={{
-              flex: 1,
-              height: OUTER_SIZE,
-              padding: "0 16px 0 5px",
-              borderRadius: "9999px",
-              gap: 10,
-              cursor: "pointer",
-              userSelect: "none",
-              minWidth: 0,
+          {/* Add Note Pill + Variant Dropdown */}
+          <DropdownMenu.Root
+            open={menuOpen}
+            onOpenChange={(open) => {
+              setMenuOpen(open);
+              gsap.to(".dock-plus-icon", {
+                rotation: open ? 45 : 0,
+                duration: 0.3,
+                ease: "back.out(1.7)",
+              });
             }}
           >
-            <IconButton
-              type="button"
-              aria-label="Add note"
-              className="dock-inner-circle"
-              radius="full"
-              variant="solid"
-              style={{
-                width: INNER_SIZE,
-                height: INNER_SIZE,
-                backgroundColor: "#ffffff",
-                color: "var(--blue-9)",
-                flexShrink: 0,
-                cursor: "pointer",
-              }}
-            >
-              <Plus
-                className="dock-plus-icon"
-                size={23}
-                strokeWidth={2.5}
-              />
-            </IconButton>
+            <DropdownMenu.Trigger>
+              <Flex
+                align="center"
+                className="dock-add-pill"
+                onMouseEnter={() => handleHover(".dock-add-pill", true)}
+                onMouseLeave={() => handleHover(".dock-add-pill", false)}
+                style={{
+                  flex: 1,
+                  height: OUTER_SIZE,
+                  padding: "0 16px 0 5px",
+                  borderRadius: "9999px",
+                  gap: 10,
+                  cursor: "pointer",
+                  userSelect: "none",
+                  minWidth: 0,
+                }}
+              >
+                <IconButton
+                  type="button"
+                  aria-label="Add note"
+                  className="dock-inner-circle"
+                  radius="full"
+                  variant="solid"
+                  style={{
+                    width: INNER_SIZE,
+                    height: INNER_SIZE,
+                    backgroundColor: "#ffffff",
+                    color: "var(--blue-9)",
+                    flexShrink: 0,
+                    cursor: "pointer",
+                  }}
+                >
+                  <Plus className="dock-plus-icon" size={23} strokeWidth={2.5} />
+                </IconButton>
 
-            <Text
-              size="3"
-              weight="medium"
-              onDoubleClick={(e) => {
-                e.stopPropagation();
-                toggleTools();
-              }}
-              style={{
-                color: "var(--gray-12)",
-                letterSpacing: "-0.01em",
-                whiteSpace: "nowrap",
-              }}
-            >
-              Add note
-            </Text>
-          </Flex>
+                <Text
+                  size="3"
+                  weight="medium"
+                  onDoubleClick={(e) => {
+                    e.stopPropagation();
+                    toggleTools();
+                  }}
+                  style={{
+                    color: "var(--gray-12)",
+                    letterSpacing: "-0.01em",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Add note
+                </Text>
+              </Flex>
+            </DropdownMenu.Trigger>
 
+            <DropdownMenu.Content side="top" align="start" sideOffset={12}>
+              <DropdownMenu.Item
+                shortcut="⌘ N"
+                onSelect={() => {
+                  onAction?.("note");
+                  goToCreator("default");
+                }}
+              >
+                <FileText size={15} />
+                Standard Note
+              </DropdownMenu.Item>
+
+              <DropdownMenu.Item
+                shortcut="⌘ T"
+                onSelect={() => {
+                  onAction?.("note");
+                  goToCreator("checkbox");
+                }}
+              >
+                <CheckSquare size={15} />
+                Checklist Card
+              </DropdownMenu.Item>
+
+              <DropdownMenu.Separator />
+
+              <DropdownMenu.Item
+                shortcut="⌘ L"
+                onSelect={() => {
+                  onAction?.("note");
+                  goToCreator("locked");
+                }}
+              >
+                <Lock size={15} />
+                Locked Note
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Root>
+
+          {/* Quick Tool Buttons (Sketch / Voice / Camera) */}
           {QUICK_TOOLS.map(({ id, label, icon: Icon }) => (
             <Flex
               key={id}
@@ -254,7 +340,7 @@ const NotesDock = ({ onAction }: NotesDockProps) => {
               className={`dock-tool-node dock-btn-${id}`}
               onMouseEnter={() => handleHover(`.dock-btn-${id}`, true)}
               onMouseLeave={() => handleHover(`.dock-btn-${id}`, false)}
-              onClick={() => handlePress(`.dock-btn-${id}`, id)}
+              onClick={() => handlePress(`.dock-btn-${id}`, id, id)}
               style={{
                 width: OUTER_SIZE,
                 height: OUTER_SIZE,

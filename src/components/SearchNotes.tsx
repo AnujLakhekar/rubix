@@ -1,11 +1,7 @@
 
 import { Search } from "lucide-react";
 import { TextField } from "@radix-ui/themes";
-
-type SearchNotesProps = {
-  value: string;
-  onChange: (value: string) => void;
-};
+import type { SearchNotesProps } from "../types/types";
 
 const SearchNotes = ({ value, onChange }: SearchNotesProps) => {
   return (

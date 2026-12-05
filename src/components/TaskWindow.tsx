@@ -8,19 +8,7 @@ import {
   Text,
 } from "@radix-ui/themes";
 import { MoreHorizontal } from "lucide-react";
-
-type Task = {
-  id: string;
-  title: string;
-  completed: boolean;
-};
-
-type TaskWindowProps = {
-  title: string;
-  date: string;
-  tasks: Task[];
-  variant?: "primary" | "default";
-};
+import type { TaskWindowProps } from "../types/types";
 
 const TaskWindow = ({
   title,
